@@ -50,9 +50,8 @@ This repo is the **frontend SPA**, built with React 19 and Vite, styled with Tai
 | Data Visualization | [Recharts](https://recharts.org/) |
 | UI Components | [Headless UI](https://headlessui.com/), [Iconify](https://iconify.design/), [Tippy.js](https://atomiks.github.io/tippyjs/), [React Select](https://react-select.com/) |
 | HTTP Client | [Axios](https://axios-http.com/) with JWT bearer auth |
-| CSV / File Handling | [PapaParse](https://www.papaparse.com/), [React Dropzone](https://react-dropzone.js.org/) |
-| PDF Export | [jsPDF](https://github.com/parallax/jsPDF) + [html2canvas](https://html2canvas.hertzen.com/) |
-| Phone Input & Validation | [react-international-phone](https://github.com/goveo/react-international-phone), [libphonenumber-js](https://github.com/catamphetamine/libphonenumber-js) |
+| CSV Import | [PapaParse](https://www.papaparse.com/) |
+| Phone Input | [react-international-phone](https://github.com/goveo/react-international-phone) |
 | Notifications (toasts) | [React Toastify](https://fkhadra.github.io/react-toastify/) |
 
 > This is a frontend-only SPA — all data is served by a separate REST API (not included in this repo), consumed via JWT-authenticated requests.
