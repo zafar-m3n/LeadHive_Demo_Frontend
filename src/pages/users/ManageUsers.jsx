@@ -4,6 +4,7 @@ import API from "@/services/index";
 import Notification from "@/components/ui/Notification";
 import Pagination from "@/components/ui/Pagination";
 import Table from "@/components/ui/Table";
+import Badge from "@/components/ui/Badge";
 import IconComponent from "@/components/ui/Icon";
 import Heading from "@/components/ui/Heading";
 import AccentButton from "@/components/ui/AccentButton";
@@ -131,16 +132,26 @@ const ManageUsers = () => {
       const res = await API.private.deleteUser(userToDelete.id);
 
       if (res.data.code === "OK") {
-        Notification.success("User deleted successfully");
+        Notification.success("User deactivated successfully");
         await fetchUsers(page, limit);
       } else {
-        Notification.error(res.data.error || "Failed to delete user");
+        Notification.error(res.data.error || "Failed to deactivate user");
       }
     } catch (err) {
-      Notification.error(err.response?.data?.error || "Failed to delete user");
+      Notification.error(err.response?.data?.error || "Failed to deactivate user");
     } finally {
       setIsDeleteModalOpen(false);
       setUserToDelete(null);
+    }
+  };
+
+  const handleReactivate = async (user) => {
+    try {
+      await API.private.updateUser(user.id, { is_active: true });
+      Notification.success(`${user.full_name} can log in again`);
+      await fetchUsers(page, limit);
+    } catch (err) {
+      Notification.error(err.response?.data?.error || "Failed to reactivate user");
     }
   };
 
@@ -148,6 +159,7 @@ const ManageUsers = () => {
     { key: "full_name", label: "Name" },
     { key: "email", label: "Email" },
     { key: "role", label: "Role" },
+    { key: "status", label: "Status" },
     { key: "actions", label: "Actions" },
   ];
 
@@ -201,6 +213,15 @@ const ManageUsers = () => {
                   case "role":
                     return row.Role?.label || "-";
 
+                  case "status":
+                    return (
+                      <Badge
+                        text={row.is_active ? "Active" : "Inactive"}
+                        color={row.is_active ? "green" : "red"}
+                        size="sm"
+                      />
+                    );
+
                   case "actions":
                     return (
                       <div className="flex space-x-2">
@@ -212,13 +233,22 @@ const ManageUsers = () => {
                           <IconComponent icon="mdi:pencil" width={20} className="text-gray-800" />
                         </button>
 
-                        <button
-                          onClick={() => confirmDelete(row)}
-                          className="inline-flex items-center px-2 py-1 border border-gray-300 rounded hover:bg-gray-100"
-                          title="Delete"
-                        >
-                          <IconComponent icon="mdi:delete" width={20} className="text-gray-800" />
-                        </button>
+                        {row.is_active ? (
+                          <button
+                            onClick={() => confirmDelete(row)}
+                            className="inline-flex items-center px-2 py-1 border border-gray-300 rounded hover:bg-gray-100"
+                            title="Deactivate"
+                          >
+                            <IconComponent icon="mdi:delete" width={20} className="text-gray-800" />
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleReactivate(row)}
+                            className="inline-flex items-center px-2 py-1 border border-gray-300 rounded hover:bg-gray-100"
+                          >
+                            Reactivate
+                          </button>
+                        )}
                       </div>
                     );
 
@@ -250,11 +280,12 @@ const ManageUsers = () => {
         <Modal
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
-          title="Confirm Deletion"
+          title="Confirm Deactivation"
           size="sm"
         >
           <p>
-            Are you sure you want to delete <span className="font-semibold">{userToDelete?.full_name}</span>?
+            Are you sure you want to deactivate <span className="font-semibold">{userToDelete?.full_name}</span>? They
+            can no longer log in, and you can bring them back later.
           </p>
 
           <div className="flex justify-end gap-3 mt-4">
@@ -263,7 +294,7 @@ const ManageUsers = () => {
             </button>
 
             <button onClick={handleDelete} className="text-sm px-4 py-1.5 rounded bg-red-500 text-white">
-              Delete
+              Deactivate
             </button>
           </div>
         </Modal>
