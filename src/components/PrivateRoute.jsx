@@ -2,23 +2,7 @@ import React from "react";
 import { Navigate } from "react-router-dom";
 import token from "@/lib/utilities";
 
-const PAYMENT_MADE = import.meta.env.VITE_LEADHIVE_PAYMENT_MADE === "true";
-const SUSPENSION_DATE = new Date("2026-06-20T00:00:00");
-
-function isSystemSuspended() {
-  if (PAYMENT_MADE) return false;
-
-  const now = new Date();
-
-  return now >= SUSPENSION_DATE;
-}
-
 function PrivateRoute({ children, allowedRoles }) {
-  if (isSystemSuspended()) {
-    token.logout();
-    return <Navigate to="/suspended" replace />;
-  }
-
   if (!token.isAuthenticated() || token.isExpired()) {
     token.logout();
     return <Navigate to="/login" replace />;

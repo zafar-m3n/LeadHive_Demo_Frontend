@@ -71,7 +71,7 @@ const LoginPage = () => {
 
       let msg = "Login failed. Please try again.";
 
-      if (status === 400 || status === 401) {
+      if (status === 400 || status === 401 || status === 429) {
         msg = serverError || "Invalid email or password.";
       } else if (status === 403) {
         msg = serverError || "Access denied. Please contact admin.";

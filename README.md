@@ -62,7 +62,7 @@ This repo is the **frontend SPA**, built with React 19 and Vite, styled with Tai
 ```
 src/
 ├── pages/
-│   ├── auth/          Login & registration
+│   ├── auth/          Login
 │   ├── dashboard/     Role-specific dashboards (Admin, Manager, Sales, Retention)
 │   ├── leads/         Lead tables, detail views, import, bulk actions
 │   ├── leadexport/    Filtered CSV export
@@ -108,7 +108,6 @@ npm run build
 | Variable | Description |
 |---|---|
 | `VITE_LEADHIVE_API_BASEURL` | Base URL of the LeadHive backend REST API |
-| `VITE_LEADHIVE_PAYMENT_MADE` | Feature flag controlling billing-based access lockout |
 
 ---
 
