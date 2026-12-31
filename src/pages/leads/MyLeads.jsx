@@ -102,7 +102,10 @@ const ManagersList = ({ managers = [] }) => {
   );
 };
 
-const RetentionLeads = () => {
+// Leads page for sales reps and retention agents
+const MyLeads = () => {
+  const isRetention = token.getUserData()?.role?.value === "retention";
+
   const [leads, setLeads] = useState([]);
   const [statuses, setStatuses] = useState([]);
   const [sources, setSources] = useState([]);
@@ -415,7 +418,7 @@ const RetentionLeads = () => {
     <DefaultLayout>
       <div className="space-y-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <Heading>My Retention Leads</Heading>
+          <Heading>{isRetention ? "My Retention Leads" : "My Leads"}</Heading>
 
           <div className="w-full md:w-auto md:min-w-[360px]">
             <ManagersList managers={myManagers} />
@@ -454,9 +457,6 @@ const RetentionLeads = () => {
               <LeadsTable
                 leads={leads}
                 onEdit={handleOpenDetails}
-                onDelete={null}
-                managers={myManagers}
-                onAssignOptionClick={null}
                 mode="sales"
                 statuses={statuses}
                 onStatusUpdate={handleInlineStatusUpdate}
@@ -491,4 +491,4 @@ const RetentionLeads = () => {
   );
 };
 
-export default RetentionLeads;
+export default MyLeads;

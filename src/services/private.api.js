@@ -39,12 +39,6 @@ const getUsers = async (params = {}) => {
   });
 };
 
-const getUserById = async (id) => {
-  return await instance.apiClient.get(`/api/v1/users/${id}`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 const updateUser = async (id, data) => {
   return await instance.apiClient.put(`/api/v1/users/${id}`, data, {
     headers: instance.defaultHeaders(),
@@ -91,12 +85,6 @@ const getManagers = async () => {
   });
 };
 
-const getTeamMembers = async (teamId) => {
-  return await instance.apiClient.get(`/api/v1/supports/teams/${teamId}/members`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 const getUnassignedSalesReps = async () => {
   return await instance.apiClient.get("/api/v1/supports/users/sales/unassigned", {
     headers: instance.defaultHeaders(),
@@ -109,40 +97,9 @@ const getUnassignedManagers = async () => {
   });
 };
 
-const getManagersAndAdmins = async () => {
-  return await instance.apiClient.get("/api/v1/supports/users/managers-admins", {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const getAssignableUsersForManager = async () => {
-  return await instance.apiClient.get("/api/v1/supports/users/assignable", {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 const getMyManager = async () => {
   return await instance.apiClient.get("/api/v1/supports/users/manager", {
     headers: instance.defaultHeaders(),
-  });
-};
-
-const getManagersForTeam = async (teamId) => {
-  return await instance.apiClient.get(`/api/v1/supports/teams/${teamId}/managers`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const assignManagerToTeam = async (id, data) => {
-  return await instance.apiClient.post(`/api/v1/supports/teams/${id}/managers`, data, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const removeManagerFromTeam = async (id, userId, data = {}) => {
-  return await instance.apiClient.delete(`/api/v1/supports/teams/${id}/managers/${userId}`, {
-    headers: instance.defaultHeaders(),
-    data,
   });
 };
 
@@ -182,18 +139,6 @@ const updateTeam = async (id, data) => {
 
 const deleteTeam = async (id) => {
   return await instance.apiClient.delete(`/api/v1/teams/${id}`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const addMemberToTeam = async (id, data) => {
-  return await instance.apiClient.post(`/api/v1/teams/${id}/members`, data, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const removeMemberFromTeam = async (id, userId) => {
-  return await instance.apiClient.delete(`/api/v1/teams/${id}/members/${userId}`, {
     headers: instance.defaultHeaders(),
   });
 };
@@ -245,18 +190,6 @@ const deleteLead = async (id) => {
   });
 };
 
-const assignLead = async (id, data) => {
-  return await instance.apiClient.post(`/api/v1/leads/${id}/assign`, data, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
-const getLeadAssignments = async (id) => {
-  return await instance.apiClient.get(`/api/v1/leads/${id}/assignments`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 const updateLeadNote = async (leadId, noteId, data) => {
   return await instance.apiClient.put(`/api/v1/leads/${leadId}/notes/${noteId}`, data, {
     headers: instance.defaultHeaders(),
@@ -282,6 +215,7 @@ const getLeadTemplateSchema = async () => {
 const importLeads = async (data) => {
   return await instance.apiClient.post("/api/v1/leads/upload/import", data, {
     headers: instance.defaultHeaders(),
+    timeout: 0, // big files take longer than the default limit
   });
 };
 
@@ -384,12 +318,6 @@ export const listAdminLeadSources = async (params = {}) => {
   });
 };
 
-export const getAdminLeadSourceById = async (id) => {
-  return await instance.apiClient.get(`/api/v1/lead/lead/sources/${id}`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 export const createAdminLeadSource = async ({ label }) => {
   return await instance.apiClient.post("/api/v1/lead/lead/sources", { label }, { headers: instance.defaultHeaders() });
 };
@@ -419,12 +347,6 @@ export const listAdminLeadStatuses = async (params = {}) => {
   });
 };
 
-export const getAdminLeadStatusById = async (id) => {
-  return await instance.apiClient.get(`/api/v1/lead/lead/statuses/${id}`, {
-    headers: instance.defaultHeaders(),
-  });
-};
-
 export const createAdminLeadStatus = async ({ label }) => {
   return await instance.apiClient.post("/api/v1/lead/lead/statuses", { label }, { headers: instance.defaultHeaders() });
 };
@@ -451,12 +373,6 @@ export const listAdminCampaigns = async (params = {}) => {
   return await instance.apiClient.get("/api/v1/lead/lead/campaigns", {
     headers: instance.defaultHeaders(),
     params,
-  });
-};
-
-export const getAdminCampaignById = async (id) => {
-  return await instance.apiClient.get(`/api/v1/lead/lead/campaigns/${id}`, {
-    headers: instance.defaultHeaders(),
   });
 };
 
@@ -498,7 +414,7 @@ const downloadLeadsExport = async (filters = {}) => {
   return await instance.apiClient.post(
     "/api/v1/leads/export/download",
     { filters },
-    { headers: instance.defaultHeaders(), responseType: "blob" },
+    { headers: instance.defaultHeaders(), responseType: "blob", timeout: 0 },
   );
 };
 
@@ -550,7 +466,6 @@ const privateAPI = {
 
   createUser,
   getUsers,
-  getUserById,
   updateUser,
   deleteUser,
 
@@ -559,15 +474,9 @@ const privateAPI = {
   getLeadSources,
   getLeadCampaigns,
   getManagers,
-  getTeamMembers,
   getUnassignedSalesReps,
   getUnassignedManagers,
-  getManagersAndAdmins,
-  getAssignableUsersForManager,
   getMyManager,
-  getManagersForTeam,
-  assignManagerToTeam,
-  removeManagerFromTeam,
   getAssignees,
 
   createTeam,
@@ -575,8 +484,6 @@ const privateAPI = {
   getTeamById,
   updateTeam,
   deleteTeam,
-  addMemberToTeam,
-  removeMemberFromTeam,
   getMyTeam,
   removeMemberFromMyTeam,
 
@@ -585,8 +492,6 @@ const privateAPI = {
   getLeadById,
   updateLead,
   deleteLead,
-  assignLead,
-  getLeadAssignments,
   updateLeadNote,
   deleteLeadNote,
 
@@ -607,19 +512,16 @@ const privateAPI = {
   bulkUpdateLeadCampaign,
 
   listAdminLeadSources,
-  getAdminLeadSourceById,
   createAdminLeadSource,
   updateAdminLeadSource,
   deleteAdminLeadSource,
 
   listAdminLeadStatuses,
-  getAdminLeadStatusById,
   createAdminLeadStatus,
   updateAdminLeadStatus,
   deleteAdminLeadStatus,
 
   listAdminCampaigns,
-  getAdminCampaignById,
   createAdminCampaign,
   updateAdminCampaign,
   deleteAdminCampaign,

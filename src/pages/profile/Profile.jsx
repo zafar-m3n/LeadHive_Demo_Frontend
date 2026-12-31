@@ -1,4 +1,3 @@
-// src/pages/profile/RetentionProfile.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import DefaultLayout from "@/layouts/DefaultLayout";
 import API from "@/services/index";
@@ -42,10 +41,9 @@ const FieldRow = ({ label, value, icon }) => (
   </div>
 );
 
-const RetentionProfile = () => {
+const Profile = () => {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profile, setProfile] = useState(null);
-  const [notif, setNotif] = useState({ type: null, message: null });
   const [saving, setSaving] = useState(false);
 
   const {
@@ -72,10 +70,7 @@ const RetentionProfile = () => {
         setProfile(res?.data?.data || null);
       } catch (err) {
         console.error("Profile fetch error:", err);
-        setNotif({
-          type: "error",
-          message: err?.response?.data?.error || "Unable to load profile. Please try again.",
-        });
+        Notification.error(err?.response?.data?.error || "Unable to load profile. Please try again.");
       } finally {
         if (mounted) setLoadingProfile(false);
       }
@@ -93,15 +88,13 @@ const RetentionProfile = () => {
         current_password: values.current_password,
         new_password: values.new_password,
       });
-      setNotif({ type: "success", message: "Password updated successfully." });
+      Notification.success("Password updated successfully.");
       reset();
     } catch (err) {
       console.error("Update password error:", err);
-      setNotif({
-        type: "error",
-        message:
-          err?.response?.data?.error || "Failed to update password. Please check your current password and try again.",
-      });
+      Notification.error(
+        err?.response?.data?.error || "Failed to update password. Please check your current password and try again.",
+      );
     } finally {
       setSaving(false);
     }
@@ -113,17 +106,8 @@ const RetentionProfile = () => {
     <DefaultLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-800">Retention Agent Profile</h1>
+          <h1 className="text-2xl font-bold text-gray-800">{`${profile?.role?.label ?? ""} Profile`}</h1>
         </div>
-
-        {notif.message && (
-          <Notification
-            type={notif.type === "error" ? "danger" : "success"}
-            onClose={() => setNotif({ type: null, message: null })}
-          >
-            {notif.message}
-          </Notification>
-        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1">
@@ -234,4 +218,4 @@ const RetentionProfile = () => {
   );
 };
 
-export default RetentionProfile;
+export default Profile;

@@ -61,17 +61,15 @@ const getInitialFilters = () => {
 const arraysEqualLoose = (a = [], b = []) =>
   Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => String(v) === String(b[i]));
 
-const AdminLeads = () => {
-  const me = token.getUserData();
-  const role = me?.role?.value;
-  const isAdminOrManager = role === "admin" || role === "manager";
+// Leads page for admins and managers. The API limits managers to their own team.
+const ManageLeads = () => {
+  const isAdmin = token.getUserData()?.role?.value === "admin";
 
   const [leads, setLeads] = useState([]);
   const [totalLeads, setTotalLeads] = useState(0);
   const [statuses, setStatuses] = useState([]);
   const [sources, setSources] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
-  const [managers, setManagers] = useState([]);
   const [assigneeOptions, setAssigneeOptions] = useState([]);
 
   const [bulkTargets, setBulkTargets] = useState([]);
@@ -131,8 +129,7 @@ const AdminLeads = () => {
         status_ids: Array.isArray(statusIds) && statusIds.length ? statusIds.join(",") : undefined,
         source_ids: Array.isArray(sourceIds) && sourceIds.length ? sourceIds.join(",") : undefined,
         campaign_ids: Array.isArray(campaignIds) && campaignIds.length ? campaignIds.join(",") : undefined,
-        assignee_ids:
-          isAdminOrManager && Array.isArray(assigneeIds) && assigneeIds.length ? assigneeIds.join(",") : undefined,
+        assignee_ids: Array.isArray(assigneeIds) && assigneeIds.length ? assigneeIds.join(",") : undefined,
         orderBy: orderBy || undefined,
         orderDir: orderDir || undefined,
         search: debouncedSearch || undefined,
@@ -162,7 +159,6 @@ const AdminLeads = () => {
     sourceIds,
     campaignIds,
     assigneeIds,
-    isAdminOrManager,
     orderBy,
     orderDir,
     debouncedSearch,
@@ -204,34 +200,28 @@ const AdminLeads = () => {
   }, []);
 
   const fetchAssignees = useCallback(async () => {
-    if (!isAdminOrManager) return;
-
     try {
       const res = await API.private.getAssignees();
       if (res.data?.code === "OK") {
-        const all = res.data.data || [];
-        const options = all.map((u) => ({
+        const options = (res.data.data || []).map((u) => ({
           value: u.id,
           label: u.full_name ? `${u.full_name} (${u.email})` : u.email,
         }));
         setAssigneeOptions(options);
-        setManagers(all);
       }
     } catch {
       Notification.error("Failed to fetch assignees");
     }
-  }, [isAdminOrManager]);
+  }, []);
 
   const fetchBulkTargets = useCallback(async () => {
-    if (!isAdminOrManager) return;
-
     try {
       const res = await API.private.getBulkAssignableTargets();
       if (res?.data?.code === "OK" || res?.data?.success === true) {
         setBulkTargets(res.data.data?.targets || []);
       }
     } catch {}
-  }, [isAdminOrManager]);
+  }, []);
 
   useEffect(() => {
     fetchStatuses();
@@ -328,8 +318,10 @@ const AdminLeads = () => {
     if (!leadToAssign || !selectedAssignee) return;
 
     try {
-      await API.private.assignLead(leadToAssign.id, {
+      await API.private.bulkAssignLeads({
+        lead_ids: [leadToAssign.id],
         assignee_id: selectedAssignee.id,
+        overwrite: true,
       });
       Notification.success("Lead assigned successfully");
       await fetchLeads();
@@ -620,18 +612,16 @@ const AdminLeads = () => {
     <DefaultLayout>
       <div className="space-y-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <Heading>Admin Leads</Heading>
+          <Heading>{isAdmin ? "Admin Leads" : "Manager Leads"}</Heading>
 
           <div className="flex flex-wrap gap-2">
-            {isAdminOrManager && (
-              <button
-                onClick={openBulkActions}
-                className="px-4 py-2 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition disabled:opacity-50"
-                disabled={!hasSelection}
-              >
-                Bulk Actions
-              </button>
-            )}
+            <button
+              onClick={openBulkActions}
+              className="px-4 py-2 rounded bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition disabled:opacity-50"
+              disabled={!hasSelection}
+            >
+              Bulk Actions
+            </button>
 
             <div className="w-fit">
               <AccentButton
@@ -642,12 +632,14 @@ const AdminLeads = () => {
               />
             </div>
 
-            <button
-              onClick={() => window.location.assign("/admin/leads/import")}
-              className="px-4 py-2 rounded bg-black text-white font-medium hover:bg-gray-900 transition"
-            >
-              Import Leads
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => window.location.assign("/admin/leads/import")}
+                className="px-4 py-2 rounded bg-black text-white font-medium hover:bg-gray-900 transition"
+              >
+                Import Leads
+              </button>
+            )}
           </div>
         </div>
 
@@ -657,8 +649,8 @@ const AdminLeads = () => {
           campaigns={campaigns}
           sortFields={sortFields}
           orderDirOptions={orderDirOptions}
-          assigneeOptions={isAdminOrManager ? assigneeOptions : []}
-          showAssignee={isAdminOrManager}
+          assigneeOptions={assigneeOptions}
+          showAssignee={true}
           values={{
             search,
             statusIds,
@@ -693,9 +685,9 @@ const AdminLeads = () => {
                 leads={leads}
                 onEdit={handleOpenDetails}
                 onDelete={confirmDelete}
-                managers={managers}
+                managers={bulkTargets}
                 onAssignOptionClick={handleAssignOptionClick}
-                mode="admin"
+                mode={isAdmin ? "admin" : "manager"}
                 showSelection={true}
                 selectedIds={selectedIds}
                 onToggleSelect={toggleSelect}
@@ -757,7 +749,6 @@ const AdminLeads = () => {
           onBulkSource={handleBulkSource}
           onBulkCampaign={handleBulkCampaign}
           onBulkDelete={handleBulkDelete}
-          canAssign={isAdminOrManager}
         />
 
         <LeadDetailsModal
@@ -778,4 +769,4 @@ const AdminLeads = () => {
   );
 };
 
-export default AdminLeads;
+export default ManageLeads;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import Select from "@/components/form/Select";
 import AccentButton from "@/components/ui/AccentButton";
@@ -18,15 +18,7 @@ const BulkActionsModal = ({
   onBulkSource,
   onBulkCampaign,
   onBulkDelete,
-  canAssign = true,
 }) => {
-  const availableActions = useMemo(() => {
-    const list = [];
-    if (canAssign) list.push("assign");
-    list.push("status", "source", "campaign", "delete");
-    return list;
-  }, [canAssign]);
-
   const [activeAction, setActiveAction] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -152,7 +144,7 @@ const BulkActionsModal = ({
       disableEscapeClose={submitting}
     >
       <div className="flex justify-center items-center gap-2 mb-5">
-        {canAssign && <ActionButton id="assign" label="Assign Selected" />}
+        <ActionButton id="assign" label="Assign Selected" />
         <ActionButton id="status" label="Update Status" />
         <ActionButton id="source" label="Update Source" />
         <ActionButton id="campaign" label="Update Campaign" />
@@ -161,7 +153,7 @@ const BulkActionsModal = ({
 
       {!activeAction && <div className="text-sm text-gray-500">Choose an action above to continue.</div>}
 
-      {activeAction === "assign" && canAssign && (
+      {activeAction === "assign" && (
         <div className="space-y-4">
           <p className="text-sm text-gray-600">
             Assign <span className="font-semibold">{selectedCount}</span> lead

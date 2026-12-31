@@ -87,7 +87,13 @@ const SalesLeadDetailsModal = ({ isOpen, onClose, leadId, statuses = [], ordered
         Notification.error("Failed to fetch lead details");
       }
     } catch (err) {
-      Notification.error(err.response?.data?.error || "Failed to fetch lead");
+      if (err.response?.status === 404) {
+        // For example after "Sales Done", when the lead moves to the admin
+        Notification.warning("This lead is no longer assigned to you.");
+        onClose();
+      } else {
+        Notification.error(err.response?.data?.error || "Failed to fetch lead");
+      }
     } finally {
       setLoading(false);
     }

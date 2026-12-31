@@ -18,7 +18,6 @@ const ManagerDashboard = () => {
     try {
       setLoading(true);
       const res = await API.private.getManagerDashboardSummary({ recentLimit: 5 });
-      console.log("[ManagerDashboard] getManagerDashboardSummary (raw):", res);
       const code = res?.data?.code;
       const payload = res?.data?.data;
       if (code === "OK" && payload) {
@@ -37,7 +36,6 @@ const ManagerDashboard = () => {
   const fetchAssignments = async () => {
     try {
       const res = await API.private.getMyDashboardAssignments({ recentLimit: 5 });
-      console.log("[ManagerDashboard] getMyDashboardAssignments (raw):", res);
       const code = res?.data?.code;
       const payload = res?.data?.data;
       if (code === "OK" && Array.isArray(payload)) {

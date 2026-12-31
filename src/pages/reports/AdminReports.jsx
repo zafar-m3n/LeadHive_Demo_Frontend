@@ -338,15 +338,7 @@ const AdminReports = () => {
 
   const agents = Array.isArray(agentPerformance.agents) ? agentPerformance.agents : [];
 
-  const getAgentCustomers = (agent) => {
-    if (!agent || !Array.isArray(agent.status_counts)) return 0;
-
-    const customer = agent.status_counts.find(
-      (status) => String(status.status_value || "").toLowerCase() === "customer",
-    );
-
-    return customer ? Number(customer.count) || 0 : 0;
-  };
+  const getAgentCustomers = (agent) => Number(agent?.conversions_this_period) || 0;
 
   const totalCallsFromPerformance = agents.reduce(
     (sum, agent) => sum + (Number(agent.calls_this_period) || Number(agent.calls_this_month) || 0),
@@ -369,7 +361,7 @@ const AdminReports = () => {
   );
 
   const nonZeroStatusColumns = (agentPerformance.statuses || [])
-    .filter((status) => String(status.value || "").toLowerCase() !== "customer")
+    .filter((status) => String(status.value || "").toLowerCase() !== "converted")
     .filter((status) =>
       agents.some((agent) => {
         const entry = agent.status_counts?.find((item) => item.status_id === status.id);

@@ -13,12 +13,6 @@ const MENU_WIDTH = 260;
 const BASE_MAX_HEIGHT = 288;
 const MARGIN = 8;
 
-const ROLE = {
-  ADMIN: 1,
-  MANAGER: 2,
-  SALES_REP: 3,
-};
-
 function LeadsTable({
   leads,
   onEdit,
@@ -26,7 +20,6 @@ function LeadsTable({
   managers = [],
   onAssignOptionClick,
   mode = "manager",
-  selfId = null,
   statuses = [],
   onStatusUpdate,
   showSelection = false,
@@ -324,33 +317,7 @@ function LeadsTable({
     };
   }, [statusDropdownOpen, computeAndSetPosition]);
 
-  const teamSet = useMemo(
-    () => new Set((managers || []).filter((u) => Number(u.role_id) !== ROLE.ADMIN).map((u) => u.id)),
-    [managers],
-  );
-
   const dropdownTargets = useMemo(() => managers || [], [managers]);
-
-  const canReassign = useCallback(
-    (lead) => {
-      if (mode === "admin") return true;
-
-      const current = getCurrentAssignee(lead);
-
-      if (!current) return false;
-
-      if (mode === "manager") return teamSet.has(current.id);
-
-      if (mode === "sales") {
-        if (!selfId) return false;
-
-        return Number(current.role_id) === ROLE.SALES_REP && Number(current.id) === Number(selfId);
-      }
-
-      return false;
-    },
-    [getCurrentAssignee, mode, selfId, teamSet],
-  );
 
   const canEditStatus = useCallback(() => true, []);
 
@@ -479,7 +446,6 @@ function LeadsTable({
               const lastContactedValue = row.last_contacted || row.last_contacted_at || null;
               const lastContacted = lastContactedValue ? formatDate(lastContactedValue) : "Not contacted yet";
 
-              const reassignable = canReassign(row);
               const isChecked = selectedIds.includes(leadId);
               const canEditThisStatus = canEditStatus(row) && Array.isArray(statuses) && statuses.length > 0;
 
@@ -583,30 +549,24 @@ function LeadsTable({
 
                   {showAssigneeCol && (
                     <td className={`px-3 py-2 align-top ${W_ASSIGNEE}`}>
-                      {reassignable ? (
-                        <Tooltip content="Change assignee" placement="top" theme="light">
-                          <button
-                            data-assignee-trigger={leadId}
-                            onClick={(e) => toggleAssigneeDropdown(row, e)}
-                            className="assignee-trigger flex max-w-full items-center gap-1 overflow-hidden text-gray-800 hover:text-black"
-                            aria-label="Change assignee"
-                          >
-                            <span className="truncate whitespace-nowrap">{assigneeName}</span>
-
-                            <IconComponent
-                              icon="mdi:chevron-down"
-                              width={18}
-                              className={`shrink-0 transition-transform duration-200 ${
-                                dropdownOpen === leadId ? "rotate-180" : ""
-                              }`}
-                            />
-                          </button>
-                        </Tooltip>
-                      ) : (
-                        <div className="flex items-center gap-1 overflow-hidden text-gray-500">
+                      <Tooltip content="Change assignee" placement="top" theme="light">
+                        <button
+                          data-assignee-trigger={leadId}
+                          onClick={(e) => toggleAssigneeDropdown(row, e)}
+                          className="assignee-trigger flex max-w-full items-center gap-1 overflow-hidden text-gray-800 hover:text-black"
+                          aria-label="Change assignee"
+                        >
                           <span className="truncate whitespace-nowrap">{assigneeName}</span>
-                        </div>
-                      )}
+
+                          <IconComponent
+                            icon="mdi:chevron-down"
+                            width={18}
+                            className={`shrink-0 transition-transform duration-200 ${
+                              dropdownOpen === leadId ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                      </Tooltip>
                     </td>
                   )}
 

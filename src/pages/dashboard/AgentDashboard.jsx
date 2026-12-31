@@ -1,4 +1,3 @@
-// src/pages/dashboard/RetentionDashboard.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import DefaultLayout from "@/layouts/DefaultLayout";
 import API from "@/services/index";
@@ -6,28 +5,34 @@ import Notification from "@/components/ui/Notification";
 import Heading from "@/components/ui/Heading";
 import Table from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
+import token from "@/lib/utilities";
 import { getStatusColor, getSourceColor } from "@/utils/leadColors";
 
 import { ResponsiveContainer, CartesianGrid, Tooltip, XAxis, YAxis, BarChart, Bar } from "recharts";
 
-const RetentionDashboard = () => {
+// Dashboard for sales reps and retention agents
+const AgentDashboard = () => {
+  const isRetention = token.getUserData()?.role?.value === "retention";
   const [loading, setLoading] = useState(false);
   const [summary, setSummary] = useState(null);
 
   const fetchSummary = async () => {
     try {
       setLoading(true);
-      const res = await API.private.getRetentionDashboardSummary({ recentLimit: 8 });
+      const getSummary = isRetention
+        ? API.private.getRetentionDashboardSummary
+        : API.private.getSalesRepDashboardSummary;
+      const res = await getSummary({ recentLimit: 8 });
       const code = res?.data?.code;
       const payload = res?.data?.data;
       if (code === "OK" && payload) {
         setSummary(payload);
       } else {
-        Notification.error(res?.data?.error || "Failed to load retention dashboard");
+        Notification.error(res?.data?.error || "Failed to load dashboard");
       }
     } catch (err) {
-      console.error("[RetentionDashboard] getRetentionDashboardSummary error:", err);
-      Notification.error(err?.response?.data?.error || "Failed to load retention dashboard");
+      console.error("[AgentDashboard] error:", err);
+      Notification.error(err?.response?.data?.error || "Failed to load dashboard");
     } finally {
       setLoading(false);
     }
@@ -111,7 +116,7 @@ const RetentionDashboard = () => {
     <DefaultLayout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <Heading>Retention Dashboard</Heading>
+          <Heading>{isRetention ? "Retention Dashboard" : "Sales Rep Dashboard"}</Heading>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -192,4 +197,4 @@ const RetentionDashboard = () => {
   );
 };
 
-export default RetentionDashboard;
+export default AgentDashboard;
